@@ -777,11 +777,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             Divider(height: 1, color: AppColors.surfaceBorder),
                             SizedBox(height: 10),
                             Text(
-                              'Support & Legal Contact: pranaveshnandakumar@gmail.com',
-                              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF334155)),
-                            ),
-                            SizedBox(height: 4),
-                            Text(
                               'Privacy: Your reminders are stored locally on your device. Account sign-in uses Firebase Authentication solely for profile identification.',
                               style: TextStyle(fontSize: 11, color: Color(0xFF64748B), height: 1.4),
                             ),
