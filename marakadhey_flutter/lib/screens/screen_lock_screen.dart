@@ -161,8 +161,8 @@ class _ScreenLockScreenState extends State<ScreenLockScreen> with SingleTickerPr
                             final auth = context.watch<AuthService>();
                             final user = auth.currentUser;
                             String greetingName = 'Opportunity Seeker';
-                            if (user != null && user.displayName?.trim().isNotEmpty == true) {
-                              greetingName = user.displayName!.trim().split(' ').first;
+                            if (user != null && user.displayName.trim().isNotEmpty) {
+                              greetingName = user.displayName.trim().split(' ').first;
                             }
                             return Text(
                               'Welcome Back, $greetingName 👋',

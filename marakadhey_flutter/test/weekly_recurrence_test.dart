@@ -37,8 +37,11 @@ void main() {
     test('OpportunityProvider computes next recurrence for custom days correctly', () async {
       final provider = OpportunityProvider();
       
-      // Let's create an opportunity scheduled on Monday
-      final mondayDate = DateTime(2026, 8, 31, 10, 0); // 2026-08-31 is Monday
+      // Let's create an opportunity scheduled on a future Monday
+      final now = DateTime.now();
+      final daysUntilMonday = (DateTime.monday - now.weekday + 7) % 7;
+      final nextMonday = now.add(Duration(days: daysUntilMonday == 0 ? 7 : daysUntilMonday));
+      final mondayDate = DateTime(nextMonday.year, nextMonday.month, nextMonday.day, 10, 0);
       expect(mondayDate.weekday, equals(DateTime.monday));
 
       await provider.addOpportunity(

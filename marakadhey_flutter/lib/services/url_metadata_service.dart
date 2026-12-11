@@ -15,6 +15,23 @@ class UrlScrapedData {
 }
 
 class UrlMetadataService {
+  static bool _isBlockedHost(String host) {
+    final h = host.toLowerCase();
+    if (h.isEmpty || h == 'localhost' || h == '::1' || h.endsWith('.local')) {
+      return true;
+    }
+    final ipv4 = RegExp(r'^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$').firstMatch(h);
+    if (ipv4 != null) {
+      final a = int.parse(ipv4.group(1)!);
+      final b = int.parse(ipv4.group(2)!);
+      if (a == 10 || a == 127 || a == 0) return true;
+      if (a == 169 && b == 254) return true;
+      if (a == 192 && b == 168) return true;
+      if (a == 172 && b >= 16 && b <= 31) return true;
+    }
+    return false;
+  }
+
   /// Fetch both the webpage title and any auto-detected deadline dates
   static Future<UrlScrapedData> fetchMetadata(String url) async {
     final cleanUrl = url.trim();
@@ -22,11 +39,15 @@ class UrlMetadataService {
       return UrlScrapedData();
     }
 
+    final uri = Uri.tryParse(cleanUrl);
+    if (uri == null || _isBlockedHost(uri.host)) {
+      return UrlScrapedData();
+    }
+
     String? htmlContent;
 
     try {
       // 1. Direct HTTP request
-      final uri = Uri.parse(cleanUrl);
       final response = await http.get(
         uri,
         headers: {
@@ -67,9 +88,7 @@ class UrlMetadataService {
       if (deadline == null && snippet != null) {
         deadline = DateExtractorService.extractDeadline(snippet);
       }
-      if (deadline == null) {
-        deadline = DateExtractorService.extractDeadline(htmlContent);
-      }
+      deadline ??= DateExtractorService.extractDeadline(htmlContent);
 
       return UrlScrapedData(
         title: title,

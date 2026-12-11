@@ -130,25 +130,6 @@ class _AddReminderScreenState extends State<AddReminderScreen> {
     _selectedMinute = now.minute.toString().padLeft(2, '0');
   }
 
-  void _autoDetectDateTimeFromText(String text) {
-    final timeMatch = RegExp(r'(\d{1,2}):(\d{2})\s*(am|pm|AM|PM)?').firstMatch(text);
-    if (timeMatch != null) {
-      int h = int.parse(timeMatch.group(1)!);
-      int m = int.parse(timeMatch.group(2)!);
-      String? ampm = timeMatch.group(3)?.toUpperCase();
-      if (ampm == null) {
-        ampm = h >= 12 ? 'PM' : 'AM';
-        if (h > 12) h -= 12;
-        if (h == 0) h = 12;
-      }
-      setState(() {
-        _selectedHour = h.toString().padLeft(2, '0');
-        _selectedMinute = m.toString().padLeft(2, '0');
-        _selectedAmPm = ampm ?? 'PM';
-      });
-    }
-  }
-
   void _handlePreset(String preset) {
     final now = DateTime.now();
     setState(() {

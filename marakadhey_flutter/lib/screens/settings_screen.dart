@@ -760,11 +760,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         child: const Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Marakadhey Mobile', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: Color(0xFF0F172A))),
-                            SizedBox(height: 4),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text('Marakadhey Mobile', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: Color(0xFF0F172A))),
+                                Text('v2.2.0', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: AppColors.primary)),
+                              ],
+                            ),
+                            SizedBox(height: 6),
                             Text(
                               'Designed for students, job seekers, and developers to never miss critical deadlines, internships, and opportunities.',
                               style: TextStyle(fontSize: 12, color: Color(0xFF64748B), height: 1.4),
+                            ),
+                            SizedBox(height: 10),
+                            Divider(height: 1, color: AppColors.surfaceBorder),
+                            SizedBox(height: 10),
+                            Text(
+                              'Support & Legal Contact: pranaveshnandakumar@gmail.com',
+                              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF334155)),
+                            ),
+                            SizedBox(height: 4),
+                            Text(
+                              'Privacy: Your reminders are stored locally on your device. Account sign-in uses Firebase Authentication solely for profile identification.',
+                              style: TextStyle(fontSize: 11, color: Color(0xFF64748B), height: 1.4),
                             ),
                           ],
                         ),
