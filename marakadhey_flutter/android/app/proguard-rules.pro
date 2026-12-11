@@ -1,3 +1,6 @@
+# App Native Classes & Method Channels
+-keep class com.marakadhey.app.** { *; }
+
 # Flutter Wrapper
 -keep class io.flutter.app.** { *; }
 -keep class io.flutter.plugin.**  { *; }

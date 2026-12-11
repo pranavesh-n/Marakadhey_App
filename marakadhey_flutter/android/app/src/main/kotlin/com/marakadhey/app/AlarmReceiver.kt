@@ -63,17 +63,19 @@ class AlarmReceiver : BroadcastReceiver() {
 
         // 1-Tap Stop Action
         val stopIntent = Intent(context, AlarmStopReceiver::class.java).apply {
+            action = "com.marakadhey.app.STOP_$id"
             putExtra("id", id)
         }
         val stopPendingIntent = PendingIntent.getBroadcast(
             context,
-            id + 1000,
+            id,
             stopIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
         // 1-Tap Snooze 10m Action
         val snoozeIntent = Intent(context, AlarmSnoozeReceiver::class.java).apply {
+            action = "com.marakadhey.app.SNOOZE_$id"
             putExtra("id", id)
             putExtra("title", title)
             putExtra("category", category)
@@ -82,7 +84,7 @@ class AlarmReceiver : BroadcastReceiver() {
         }
         val snoozePendingIntent = PendingIntent.getBroadcast(
             context,
-            id + 2000,
+            id,
             snoozeIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
@@ -101,6 +103,10 @@ class AlarmReceiver : BroadcastReceiver() {
             .addAction(R.mipmap.ic_launcher, "💤 SNOOZE 10M", snoozePendingIntent)
             .setAutoCancel(true)
 
-        notificationManager.notify(id, builder.build())
+        try {
+            notificationManager.notify(id, builder.build())
+        } catch (e: SecurityException) {
+            e.printStackTrace()
+        }
     }
 }

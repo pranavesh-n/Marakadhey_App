@@ -9,7 +9,11 @@ Future<Map<String, dynamic>?> performWebGoogleSignIn() async {
           globalContext.callMethod<JSPromise<JSAny?>>("firebaseGoogleSignIn".toJS);
       final result = await jsPromise.toDart;
       if (result == null) return null;
-      final data = json.decode(result.dartify().toString());
+      final dartified = result.dartify();
+      if (dartified is Map) {
+        return Map<String, dynamic>.from(dartified);
+      }
+      final data = json.decode(dartified.toString());
       return data is Map<String, dynamic> ? data : null;
     }
   } catch (e) {

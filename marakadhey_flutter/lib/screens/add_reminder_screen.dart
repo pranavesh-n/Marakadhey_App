@@ -178,6 +178,7 @@ class _AddReminderScreenState extends State<AddReminderScreen> {
     });
 
     final meta = await UrlMetadataService.fetchMetadata(url);
+    if (!mounted) return;
 
     setState(() {
       _isScanning = false;
@@ -303,6 +304,7 @@ class _AddReminderScreenState extends State<AddReminderScreen> {
       tags: _tags,
       sendNotification: _pushNotifications,
     );
+    if (!mounted) return;
 
     setState(() {
       _titleController.clear();

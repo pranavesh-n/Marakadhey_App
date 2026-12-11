@@ -378,7 +378,6 @@ class AlarmActivity : Activity() {
         try {
             val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             notificationManager.cancel(opportunityId)
-            notificationManager.cancelAll()
         } catch (e: Exception) {
             e.printStackTrace()
         }
@@ -408,13 +407,28 @@ class AlarmActivity : Activity() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             val snoozeEpoch = System.currentTimeMillis() + (minutes * 60 * 1000L)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                val clockInfo = AlarmManager.AlarmClockInfo(snoozeEpoch, showPendingIntent)
-                alarmManager.setAlarmClock(clockInfo, pendingIntent)
-            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, snoozeEpoch, pendingIntent)
-            } else {
-                alarmManager.setExact(AlarmManager.RTC_WAKEUP, snoozeEpoch, pendingIntent)
+            try {
+                val canExact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()
+                if (canExact) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        val clockInfo = AlarmManager.AlarmClockInfo(snoozeEpoch, showPendingIntent)
+                        alarmManager.setAlarmClock(clockInfo, pendingIntent)
+                    } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                        alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, snoozeEpoch, pendingIntent)
+                    } else {
+                        alarmManager.setExact(AlarmManager.RTC_WAKEUP, snoozeEpoch, pendingIntent)
+                    }
+                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, snoozeEpoch, pendingIntent)
+                } else {
+                    alarmManager.set(AlarmManager.RTC_WAKEUP, snoozeEpoch, pendingIntent)
+                }
+            } catch (_: SecurityException) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, snoozeEpoch, pendingIntent)
+                } else {
+                    alarmManager.set(AlarmManager.RTC_WAKEUP, snoozeEpoch, pendingIntent)
+                }
             }
 
             Toast.makeText(this, "Alarm snoozed for $minutes minutes ⏰💤", Toast.LENGTH_SHORT).show()

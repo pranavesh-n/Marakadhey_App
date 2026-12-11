@@ -475,10 +475,11 @@ class OpportunityProvider extends ChangeNotifier {
 
   /// Delete opportunity
   Future<void> deleteOpportunity(String id) async {
-    final opp = _opportunities.firstWhere((o) => o.id == id, orElse: () => _opportunities.first);
-    await NotificationService.cancelOpportunityReminder(opp);
+    final index = _opportunities.indexWhere((o) => o.id == id);
+    if (index == -1) return;
+    await NotificationService.cancelOpportunityReminder(_opportunities[index]);
 
-    _opportunities.removeWhere((o) => o.id == id);
+    _opportunities.removeAt(index);
     await StorageService.saveOpportunities(_opportunities, userId: _currentUserId);
     notifyListeners();
   }
@@ -531,9 +532,10 @@ class OpportunityProvider extends ChangeNotifier {
   /// Batch delete
   Future<void> batchDelete(List<String> ids) async {
     final idSet = ids.toSet();
-    for (final id in ids) {
-      final opp = _opportunities.firstWhere((o) => o.id == id, orElse: () => _opportunities.first);
-      await NotificationService.cancelOpportunityReminder(opp);
+    for (final opp in _opportunities) {
+      if (idSet.contains(opp.id)) {
+        await NotificationService.cancelOpportunityReminder(opp);
+      }
     }
     _opportunities.removeWhere((o) => idSet.contains(o.id));
     await StorageService.saveOpportunities(_opportunities, userId: _currentUserId);
@@ -544,6 +546,11 @@ class OpportunityProvider extends ChangeNotifier {
   Future<void> batchComplete(List<String> ids) async {
     final idSet = ids.toSet();
     final now = DateTime.now();
+    for (final opp in _opportunities) {
+      if (idSet.contains(opp.id)) {
+        await NotificationService.cancelOpportunityReminder(opp);
+      }
+    }
     _opportunities = _opportunities.map((opp) {
       if (idSet.contains(opp.id)) {
         return opp.copyWith(status: OpportunityStatus.completed, updatedAt: now);
@@ -557,6 +564,9 @@ class OpportunityProvider extends ChangeNotifier {
 
   /// Reset all data for current user
   Future<void> resetAllData() async {
+    for (final opp in _opportunities) {
+      await NotificationService.cancelOpportunityReminder(opp);
+    }
     await StorageService.clearOpportunities(userId: _currentUserId);
     _opportunities = [];
     notifyListeners();

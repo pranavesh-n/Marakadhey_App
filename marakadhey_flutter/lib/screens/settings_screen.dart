@@ -38,6 +38,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _loadPrefs() async {
     final notifs = await StorageService.getNotificationsEnabled();
     final snooze = await StorageService.getDefaultSnoozeMinutes();
+    if (!mounted) return;
     setState(() {
       _notificationsEnabled = notifs;
       _defaultSnooze = snooze;

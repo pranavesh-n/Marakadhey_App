@@ -14,7 +14,6 @@ class AlarmStopReceiver : BroadcastReceiver() {
             if (id != 0) {
                 notificationManager.cancel(id)
             }
-            notificationManager.cancelAll()
         } catch (e: Exception) {
             e.printStackTrace()
         }
